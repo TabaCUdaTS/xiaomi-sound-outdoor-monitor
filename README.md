@@ -4,7 +4,7 @@ Monitor independente e gratuito para a caixa Bluetooth Xiaomi Sound Outdoor no W
 
 ![Painel principal](docs/monitor.png)
 
-*Captura da versão de desenvolvimento que deu origem à v1.0.0.*
+*Interface do Xiaomi Sound Outdoor Monitor v1.0.0.*
 
 ## Recursos
 
