@@ -141,7 +141,7 @@ $fg=[Drawing.Color]::WhiteSmoke
 $muted=[Drawing.ColorTranslator]::FromHtml('#adbdce')
 $accent=[Drawing.ColorTranslator]::FromHtml('#50e3b5')
 $form=New-Object Windows.Forms.Form
-$form.Text='Xiaomi Sound Outdoor Monitor   •   1.0.0'
+$form.Text='Xiaomi Sound Outdoor Monitor   •   1.0.1'
 $form.StartPosition='CenterScreen'
 $form.FormBorderStyle='FixedSingle'
 $form.MaximizeBox=$false
@@ -173,7 +173,7 @@ function Label6($parent,$x,$y,$w,$h,$title,$size=10,$color=$muted){
 $rail=Place6 $form Windows.Forms.Panel 0 0 182 630
 $rail.BackColor=[Drawing.Color]::FromArgb(22,31,42)
 $null=Label6 $rail 20 16 155 34 'Sound Outdoor' 15 $fg
-$null=Label6 $rail 22 48 145 22 'MONITOR    /    1.0' 9 $accent
+$null=Label6 $rail 22 48 145 22 'MONITOR    /    1.0.1' 9 $accent
 $pages=@()
 $buttons=@()
 function Show-Page6([int]$index){
@@ -521,4 +521,4 @@ $form.Add_FormClosed({
  if($script:job){$script:job.Stop();$script:job.Dispose()}
  $script:pool.Dispose()
 })
-[void]$form.ShowDialog()
+[Windows.Forms.Application]::Run($form)
