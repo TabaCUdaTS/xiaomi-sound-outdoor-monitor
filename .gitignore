@@ -1,0 +1,12 @@
+# Local application data
+bateria.csv
+ajustes.json
+
+# Logs and release packages
+*.log
+*.zip
+*.rar
+
+# Windows temporary files
+Thumbs.db
+desktop.ini
