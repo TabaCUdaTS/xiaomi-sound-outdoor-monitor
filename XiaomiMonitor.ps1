@@ -141,7 +141,7 @@ $fg=[Drawing.Color]::WhiteSmoke
 $muted=[Drawing.ColorTranslator]::FromHtml('#adbdce')
 $accent=[Drawing.ColorTranslator]::FromHtml('#50e3b5')
 $form=New-Object Windows.Forms.Form
-$form.Text='Xiaomi Sound Outdoor Monitor   •   1.0.1'
+$form.Text='Xiaomi Sound Outdoor Monitor   •   1.1'
 $form.StartPosition='CenterScreen'
 $form.FormBorderStyle='FixedSingle'
 $form.MaximizeBox=$false
@@ -173,7 +173,7 @@ function Label6($parent,$x,$y,$w,$h,$title,$size=10,$color=$muted){
 $rail=Place6 $form Windows.Forms.Panel 0 0 182 630
 $rail.BackColor=[Drawing.Color]::FromArgb(22,31,42)
 $null=Label6 $rail 20 16 155 34 'Sound Outdoor' 15 $fg
-$null=Label6 $rail 22 48 145 22 'MONITOR    /    1.0.1' 9 $accent
+$null=Label6 $rail 22 48 145 22 'MONITOR    /    1.1' 9 $accent
 $pages=@()
 $buttons=@()
 function Show-Page6([int]$index){
@@ -286,19 +286,55 @@ $series.Color = $accent
 $series.XValueType = 'DateTime'
 $chart.Series.Add($series)
 $graph.Controls.Add($chart)
-Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class XiaomiTrayNative { [DllImport("user32.dll")] public static extern bool DestroyIcon(IntPtr h); }'
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class XiaomiTrayNative {
+ [DllImport("user32.dll")] public static extern bool DestroyIcon(IntPtr h);
+ [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int command);
+ [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+}
+'@
+# Keep the proper application icon on the actual WinForms window.
+$script:windowIcon = $null
+try {
+ $launcherPath = Join-Path $appDir 'XiaomiMonitor-GUI.exe'
+ if (Test-Path -LiteralPath $launcherPath) {
+  $script:windowIcon = [Drawing.Icon]::ExtractAssociatedIcon($launcherPath)
+  if ($script:windowIcon) { $form.Icon = $script:windowIcon }
+ }
+} catch { }
+$script:restoringWindow = $false
+function Restore-MonitorWindow {
+ if ($form.IsDisposed -or $script:restoringWindow) { return }
+ $script:restoringWindow = $true
+ try {
+  # Show() can emit Resize while the old state is still Minimized.
+  # The restoring guard prevents that event from hiding the form again.
+  $form.Show()
+  $form.WindowState = [Windows.Forms.FormWindowState]::Normal
+  [void][XiaomiTrayNative]::ShowWindow($form.Handle, 9)
+  $form.BringToFront()
+  $form.Activate()
+  [void][XiaomiTrayNative]::SetForegroundWindow($form.Handle)
+ } catch {
+  [void][Windows.Forms.MessageBox]::Show($_.Exception.Message, 'Xiaomi Monitor')
+ } finally {
+  $script:restoringWindow = $false
+ }
+}
 $tray = New-Object Windows.Forms.NotifyIcon
 $tray.Icon = [Drawing.SystemIcons]::Information
 $tray.Text = 'Xiaomi Monitor'
 $tray.Visible = $true
-$tray.Add_DoubleClick({$form.Show();$form.WindowState='Normal';$form.Activate()})
+$tray.Add_DoubleClick({Restore-MonitorWindow})
 $menu = New-Object Windows.Forms.ContextMenuStrip
 $openItem = $menu.Items.Add('Abrir monitor')
-$openItem.Add_Click({$form.Show();$form.WindowState='Normal';$form.Activate()})
+$openItem.Add_Click({Restore-MonitorWindow})
 $exitItem = $menu.Items.Add('Sair')
 $exitItem.Add_Click({$form.Close()})
 $tray.ContextMenuStrip = $menu
-$form.Add_Resize({if($form.WindowState -eq 'Minimized'){$form.Hide()}})
+$form.Add_Resize({ if (!$script:restoringWindow -and $form.WindowState -eq [Windows.Forms.FormWindowState]::Minimized) { $form.Hide() } })
 function Reset-Tray {
  $old = $tray.Icon
  $tray.Icon = [Drawing.SystemIcons]::Information
@@ -486,7 +522,7 @@ $diagnose.Add_Click({Start-Scan $true $true})
 $export.Add_Click({
     $dialog = New-Object Windows.Forms.SaveFileDialog
     $dialog.Filter = 'Relatorio TXT (*.txt)|*.txt'
-    $dialog.FileName = 'Xiaomi-Relatorio.txt'
+    $dialog.FileName = 'Xiaomi-V1.1-Relatorio.txt'
 
     if ($dialog.ShowDialog() -eq 'OK') {
         @(
@@ -520,5 +556,7 @@ $form.Add_FormClosed({
  $timer.Stop();$timer.Dispose()
  if($script:job){$script:job.Stop();$script:job.Dispose()}
  $script:pool.Dispose()
+ if($script:windowIcon){$script:windowIcon.Dispose();$script:windowIcon=$null}
 })
+# A janela pode ficar oculta sem encerrar o loop de mensagens.
 [Windows.Forms.Application]::Run($form)

@@ -1,4 +1,4 @@
-# Xiaomi Sound Outdoor Monitor
+# Xiaomi Sound Outdoor Monitor — v1.1
 
 Monitor independente e gratuito para a caixa Bluetooth Xiaomi Sound Outdoor no Windows.
 
@@ -22,9 +22,16 @@ Windows 10/11 x64, Windows PowerShell 5.1, módulo PnpDevice e .NET Framework co
 1. Baixe o ZIP da release ou use **Code > Download ZIP** no GitHub.
 2. Extraia em uma pasta gravável.
 3. Conecte a caixa via Bluetooth.
-4. Abra `Iniciar.cmd`. O terminal permanece aberto durante o uso.
+4. Abra o PowerShell na pasta extraída e execute `.\Gerar-Launcher.ps1`.
+5. Abra `XiaomiMonitor-GUI.exe` para iniciar sem console. Mantenha o executável e o script na mesma pasta.
+
+O launcher é compilado localmente pelo .NET Framework do Windows. Como alternativa, `Iniciar.cmd` continua disponível e pode exibir o terminal. Consulte [INSTALACAO.md](INSTALACAO.md) para mais detalhes.
 
 Se a política do Windows impedir a execução, revise o código e a origem do arquivo e respeite as políticas do computador. Não é necessário desativar proteções globalmente.
+
+## Atualização da v1.1
+
+Feche a versão anterior antes de substituir os arquivos. Preserve `bateria.csv` e `ajustes.json` para manter histórico e preferências. A v1.1 inclui launcher gráfico, ícone próprio e correção da restauração pela bandeja.
 
 ## Uso e limitações
 
@@ -46,4 +53,4 @@ Sugestões, relatos de problemas e pull requests são bem-vindos. Informe a vers
 
 Licença MIT. Projeto comunitário independente, sem afiliação ou endosso da Xiaomi. Não inclui firmware nem aplicativo oficial da fabricante.
 
-Desenvolvido com auxílio do ChatGPT.
+Desenvolvido por **KuKomidus & KomiKus**, com auxílio do ChatGPT.
